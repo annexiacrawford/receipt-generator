@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rent Receipt Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier Prime', monospace;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            min-height: 100vh;
+            padding: 2rem;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #000;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #666;
+            letter-spacing: 1px;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border: 3px solid #000;
+            box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.1);
+            animation: slideUp 0.7s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .container {
+            padding: 2rem;
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #000;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: #000;
+            letter-spacing: 0.5px;
+        }
+
+        input,
+        select,
+        textarea {
+            padding: 0.75rem;
+            border: 2px solid #000;
+            background: white;
+            font-family: 'Courier Prime', monospace;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #000;
+            box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        input:hover,
+        select:hover,
+        textarea:hover {
+            border-color: #333;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 1rem 2rem;
+            border: 3px solid #000;
+            background: white;
+            font-family: 'Courier Prime', monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background: #000;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+            box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-generate {
+            background: #000;
+            color: white;
+        }
+
+        .btn-generate:hover {
+            background: white;
+            color: #000;
+        }
+
+        .receipt-display {
+            display: none;
+            margin-top: 2rem;
+            padding: 2rem;
+            border: 3px solid #000;
+            background: white;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .receipt-display.show {
+            display: block;
+        }
+
+        .receipt-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px double #000;
+        }
+
+        .receipt-title {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            margin-bottom: 0.5rem;
+        }
+
+        .receipt-body {
+            margin: 2rem 0;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .receipt-row:last-child {
+            border-bottom: none;
+        }
+
+        .receipt-label {
+            font-weight: 700;
+        }
+
+        .receipt-value {
+            text-align: right;
+        }
+
+        .receipt-footer {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 3px double #000;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            main {
+                border: none;
+                box-shadow: none;
+            }
+
+            .form-section,
+            .button-group {
+                display: none;
+            }
+
+            .receipt-display {
+                display: block !important;
+                border: 2px solid #000;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Manon Heights Rent Receipt</h1>
+        <p class="subtitle">Property Management System</p>
+    </header>
+
+    <main>
+        <div class="container">
+            <form id="receiptForm">
+                <section class="form-section">
+                    <h2 class="section-title">
+                        <span class="material-icons">person</span>
+                        Tenant Information
+                    </h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="tenantName">Tenant Name *</label>
+                            <input type="text" id="tenantName" name="tenantName" required maxlength="100">
+                        </div>
+                        <div class="form-group">
+                            <label for="tenantEmail">Email Address *</label>
+                            <input type="email" id="tenantEmail" name="tenantEmail" required maxlength="100">
+                        </div>
+                        <div class="form-group">
+                            <label for="tenantPhone">Phone Number</label>
+                            <input type="tel" id="tenantPhone" name="tenantPhone" maxlength="20">
+                        </div>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <h2 class="section-title">
+                        <span class="material-icons">home</span>
+                        Property Details
+                    </h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="propertyAddress">Property Address *</label>
+                            <textarea id="propertyAddress" name="propertyAddress" required maxlength="200"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="unitNumber">Unit Number</label>
+                            <input type="text" id="unitNumber" name="unitNumber" maxlength="20">
+                        </div>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <h2 class="section-title">
+                        <span class="material-icons">payments</span>
+                        Payment Information
+                    </h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="receiptNumber">Receipt Number *</label>
+                            <input type="text" id="receiptNumber" name="receiptNumber" required maxlength="50">
+                        </div>
+                        <div class="form-group">
+                            <label for="paymentDate">Payment Date *</label>
+                            <input type="date" id="paymentDate" name="paymentDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="rentPeriod">Rent Period *</label>
+                            <input type="text" id="rentPeriod" name="rentPeriod" placeholder="e.g., October 2025"
+                                required maxlength="50">
+                        </div>
+                        <div class="form-group">
+                            <label for="amountPaid">Amount Paid ($) *</label>
+                            <input type="number" id="amountPaid" name="amountPaid" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="paymentMethod">Payment Method *</label>
+                            <select id="paymentMethod" name="paymentMethod" required>
+                                <option value="">Select method...</option>
+                                <option value="Cash">Cash</option>
+                                <option value="Check">Check</option>
+                                <option value="Bank Transfer">Bank Transfer</option>
+                                <option value="Credit Card">Credit Card</option>
+                                <option value="Debit Card">Debit Card</option>
+                                <option value="Online Payment">Online Payment</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="notes">Notes (Optional)</label>
+                            <textarea id="notes" name="notes" maxlength="300"></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="button-group">
+                    <button type="submit" class="btn-generate">
+                        <span class="material-icons">receipt_long</span>
+                        GENERATE RECEIPT
+                    </button>
+                    <button type="button" id="clearBtn">
+                        <span class="material-icons">clear</span>
+                        CLEAR FORM
+                    </button>
+                </div>
+            </form>
+
+            <section class="receipt-display" id="receiptDisplay">
+                <div class="receipt-header">
+                    <div class="receipt-title">RENT RECEIPT</div>
+                    <p>Official Payment Receipt</p>
+                </div>
+
+                <div class="receipt-body" id="receiptBody">
+                    <!-- Receipt content will be inserted here -->
+                </div>
+
+                <div class="receipt-footer">
+                    <p>Thank you for your payment</p>
+                    <p>Keep this receipt for your records</p>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" id="printBtn">
+                        <span class="material-icons">print</span>
+                        PRINT
+                    </button>
+                    <button type="button" id="downloadBtn">
+                        <span class="material-icons">download</span>
+                        DOWNLOAD
+                    </button>
+                    <button type="button" id="newReceiptBtn">
+                        <span class="material-icons">add</span>
+                        NEW RECEIPT
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('receiptForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const tenantName = document.getElementById('tenantName').value;
+            const tenantEmail = document.getElementById('tenantEmail').value;
+            const tenantPhone = document.getElementById('tenantPhone').value;
+            const propertyAddress = document.getElementById('propertyAddress').value;
+            const unitNumber = document.getElementById('unitNumber').value;
+            const receiptNumber = document.getElementById('receiptNumber').value;
+            const paymentDate = document.getElementById('paymentDate').value;
+            const rentPeriod = document.getElementById('rentPeriod').value;
+            const amountPaid = document.getElementById('amountPaid').value;
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            const notes = document.getElementById('notes').value;
+        
+            const receiptBody = document.getElementById('receiptBody');
+            receiptBody.innerHTML = `
+                <div class="receipt-row"><span class="receipt-label">Receipt No.:</span><span class="receipt-value">${receiptNumber}</span></div>
+                <div class="receipt-row"><span class="receipt-label">Payment Date:</span><span class="receipt-value">${paymentDate}</span></div>
+                <div class="receipt-row"><span class="receipt-label">Tenant Name:</span><span class="receipt-value">${tenantName}</span></div>
+                <div class="receipt-row"><span class="receipt-label">Email:</span><span class="receipt-value">${tenantEmail}</span></div>
+                ${tenantPhone ? `<div class="receipt-row"><span class="receipt-label">Phone:</span><span class="receipt-value">${tenantPhone}</span></div>` : ''}
+                <div class="receipt-row"><span class="receipt-label">Property Address:</span><span class="receipt-value">${propertyAddress}</span></div>
+                ${unitNumber ? `<div class="receipt-row"><span class="receipt-label">Unit No.:</span><span class="receipt-value">${unitNumber}</span></div>` : ''}
+                <div class="receipt-row"><span class="receipt-label">Rent Period:</span><span class="receipt-value">${rentPeriod}</span></div>
+                <div class="receipt-row"><span class="receipt-label">Amount Paid:</span><span class="receipt-value">$${parseFloat(amountPaid).toFixed(2)}</span></div>
+                <div class="receipt-row"><span class="receipt-label">Payment Method:</span><span class="receipt-value">${paymentMethod}</span></div>
+                ${notes ? `<div class="receipt-row"><span class="receipt-label">Notes:</span><span class="receipt-value">${notes}</span></div>` : ''}
+            `;
+        
+            document.getElementById('receiptDisplay').classList.add('show');
+        });
+        
+        document.getElementById('clearBtn').addEventListener('click', function() {
+            document.getElementById('receiptForm').reset();
+            document.getElementById('paymentDate').valueAsDate = new Date();
+            document.getElementById('receiptDisplay').classList.remove('show');
+        });
+        
+        document.getElementById('newReceiptBtn').addEventListener('click', function() {
+            document.getElementById('receiptForm').reset();
+            document.getElementById('paymentDate').valueAsDate = new Date();
+            document.getElementById('receiptDisplay').classList.remove('show');
+        });
+        
+        document.getElementById('printBtn').addEventListener('click', function() {
+            window.print();
+        });
+        
+        document.getElementById('paymentDate').valueAsDate = new Date();
+        </script>
+</body>
+
+</html>
